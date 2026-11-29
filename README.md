@@ -94,3 +94,10 @@ The rule-based parser in `parser.js` and `I18N` strings in `app.js` include mult
 - **Marathi (`mr`)**: Number words (`शंभर`, `पन्नास`, `दोनशे`–`नऊशे`, `दीड`, `अडीच`, `सव्वा`), credit/payment/query verbs (`घेतले`/`घेतली`, `परत दिले`, `जमा केले`, `शिल्लक`, `काय काय विकले`), particles/honorifics (`यांनी`, `चे`/`ची`/`च्या`), and item synonyms (`तांदूळ`, `साखर`, `मीठ`, `तूप`).
 - **Kannada (`kn`)**: Number words (`ನೂರು`, `ಇನ್ನೂರು`–`ಒಂಬೈನೂರು`, `ಸಾವಿರ`, `ಒಂದೂವರೆ`, `ಎರಡೂವರೆ`), credit/payment/query verbs (`ಸಾಲ ತೆಗೆದುಕೊಂಡರು`/`ತಗೊಂಡರು`, `ಹಿಂದಿರುಗಿಸಿದರು`, `ಕೊಟ್ಟರು`, `ಬಾಕಿ`, `ಏನೇನು ಮಾರಾಟವಾಯಿತು`), particles/honorifics (`ಅವರು`, `ಅವರ`), and item synonyms (`ಅಕ್ಕಿ`, `ಸಕ್ಕರೆ`, `ಉಪ್ಪು`, `ಎಣ್ಣೆ`, `ತುಪ್ಪ`).
 - **Hindi (`hi`) & Hinglish**: Regional number variants (`dedh`, `dhai`, `saadhe`, `paune`), phonetic spelling variants, and kirana item aliases.
+## Environment variables
+No API keys or secrets are needed. The app runs fully in the browser.
+Optional settings (see .env.example):
+- APP_PORT (default 3000)
+- APP_NAME (default "Awaaz Khata")
+The app starts without a .env file.
+
