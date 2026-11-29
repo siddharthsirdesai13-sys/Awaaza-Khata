@@ -1,0 +1,11 @@
+{
+  "name": "Remix Awaaz Khata",
+  "description": "Voice-first udhaar (credit) ledger for Indian kirana shopkeepers with Hindi and English speech recognition.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Awaaz Khata — Voice Udhaar Ledger</title>
+    <meta
+      name="description"
+      content="Voice-first udhaar (credit) ledger for Indian kirana shopkeepers with Hindi, English, Marathi, and Kannada speech recognition."
+    />
+    <meta property="og:title" content="Awaaz Khata — Voice Udhaar Ledger" />
+    <meta
+      property="og:description"
+      content="Voice-first udhaar (credit) ledger for Indian kirana shopkeepers with Hindi, English, Marathi, and Kannada speech recognition."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <a href="#top" class="brand-mark" aria-label="Awaaz Khata Home">
+          <svg
+            class="brand-icon"
+            width="28"
+            height="28"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="32" height="32" rx="9" fill="#15803D" />
+            <path
+              d="M16 7a3.5 3.5 0 0 0-3.5 3.5v5a3.5 3.5 0 0 0 7 0v-5A3.5 3.5 0 0 0 16 7Z"
+              fill="#FFFFFF"
+            />
+            <path
+              d="M10 15.5a6 6 0 0 0 12 0M16 21.5V25m-3.5 0h7"
+              stroke="#FDBA74"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="brand-title" id="brand-title">आवाज़ खाता</span>
+        </a>
+        <span class="header-sub-label" id="header-lang-label">हिन्दी</span>
+      </div>
+    </header>
+
+    <main id="top" class="app-main">
+      <!-- Large 4-Option Language Selector -->
+      <nav class="lang-bar" role="group" aria-label="Select language">
+        <button type="button" class="lang-btn active" id="lang-hi" data-lang="hi" aria-pressed="true">
+          हिन्दी
+        </button>
+        <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false">
+          English
+        </button>
+        <button type="button" class="lang-btn" id="lang-mr" data-lang="mr" aria-pressed="false">
+          मराठी
+        </button>
+        <button type="button" class="lang-btn" id="lang-kn" data-lang="kn" aria-pressed="false">
+          ಕನ್ನಡ
+        </button>
+      </nav>
+
+      <!-- Short Voice Availability Note (shown if browser lacks TTS voice for selected language) -->
+      <div class="tts-voice-note hidden" id="tts-voice-note" role="status"></div>
+
+      <div class="layout-grid">
+        <!-- Left Column: Total Summary + Top Items + Voice Console -->
+        <section class="console-column" aria-label="Voice Ledger Controls">
+          <!-- Total Due Hero Card -->
+          <div class="summary-card">
+            <div class="summary-top">
+              <div class="summary-copy">
+                <p class="summary-label" id="total-due-label">कुल उधार बाकी</p>
+                <p class="summary-amount tabular-nums" id="total-due-amount">₹0</p>
+                <p class="summary-meta" id="total-due-meta">0 customers</p>
+              </div>
+              <button
+                type="button"
+                class="ask-total-btn"
+                id="ask-total-btn"
+                title="Speak total due"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span id="ask-total-text">सुनें</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Target Collection Progress Ring Card -->
+          <div class="daily-target-card" id="daily-target-card" aria-label="Daily collection target">
+            <div class="daily-target-main">
+              <div class="target-ring-wrap" aria-hidden="true">
+                <svg class="target-ring-svg" width="88" height="88" viewBox="0 0 96 96">
+                  <circle class="target-ring-track" cx="48" cy="48" r="38" />
+                  <circle
+                    class="target-ring-fill"
+                    id="target-ring-fill"
+                    cx="48"
+                    cy="48"
+                    r="38"
+                    stroke-dasharray="238.76"
+                    stroke-dashoffset="238.76"
+                  />
+                </svg>
+                <span class="target-ring-percent tabular-nums" id="target-ring-percent">0%</span>
+              </div>
+
+              <div class="daily-target-copy">
+                <p class="daily-target-label" id="daily-target-title">आज की वसूली लक्ष्य</p>
+                <p class="daily-target-progress tabular-nums" id="daily-target-progress">₹0 / ₹1,000</p>
+                <p class="daily-target-status" id="daily-target-status"></p>
+              </div>
+
+              <button type="button" class="target-edit-btn" id="edit-target-btn">
+                लक्ष्य बदलें
+              </button>
+            </div>
+
+            <form class="target-edit-form hidden" id="target-edit-form" novalidate>
+              <label for="target-amount-input" class="sr-only" id="target-input-label">
+                Daily target collection amount
+              </label>
+              <div class="target-presets" role="group" aria-label="Quick target amounts">
+                <button type="button" class="target-preset-btn tabular-nums" data-target-preset="500">₹500</button>
+                <button type="button" class="target-preset-btn tabular-nums" data-target-preset="1000">₹1,000</button>
+                <button type="button" class="target-preset-btn tabular-nums" data-target-preset="2000">₹2,000</button>
+                <button type="button" class="target-preset-btn tabular-nums" data-target-preset="5000">₹5,000</button>
+              </div>
+              <div class="target-edit-row">
+                <span class="phone-prefix">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="50"
+                  inputmode="numeric"
+                  id="target-amount-input"
+                  class="detail-phone-input tabular-nums"
+                  placeholder="1000"
+                />
+                <button type="submit" class="detail-phone-save-btn" id="target-save-btn">
+                  सेव
+                </button>
+                <button type="button" class="target-cancel-btn" id="target-cancel-btn">
+                  रद्द
+                </button>
+              </div>
+              <p class="detail-phone-error hidden" id="target-edit-error" role="alert"></p>
+            </form>
+          </div>
+
+          <!-- Weekly Due Reminders Banner & Recovered Stat -->
+          <div class="reminder-banner-card" id="reminder-banner-card">
+            <div class="reminder-banner-row">
+              <button
+                type="button"
+                class="reminder-banner-btn"
+                id="reminder-banner-btn"
+              >
+                <span class="reminder-banner-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                </span>
+                <span class="reminder-banner-copy">
+                  <span class="reminder-banner-title tabular-nums" id="reminder-banner-title">
+                    3 ग्राहकों को रिमाइंडर भेजना है (₹2,770)
+                  </span>
+                  <span class="reminder-banner-sub hidden" id="reminder-quiet-note"></span>
+                </span>
+                <span class="reminder-banner-arrow" aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                class="reminder-settings-icon-btn"
+                id="open-settings-btn"
+                aria-label="Reminder settings"
+                title="Reminder settings"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                </svg>
+              </button>
+            </div>
+            <div class="recovered-week-bar">
+              <span class="recovered-week-label" id="recovered-week-label">इस हफ्ते वसूली</span>
+              <span class="recovered-week-amount tabular-nums" id="recovered-week-amount">₹0</span>
+            </div>
+          </div>
+
+          <!-- Top Items Today Strip -->
+          <div class="top-items-card" aria-label="Top items sold today">
+            <div class="top-items-head">
+              <h2 class="top-items-title" id="top-items-title">आज के टॉप सामान</h2>
+              <button
+                type="button"
+                class="top-items-speak-btn"
+                id="ask-today-items-btn"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <span id="ask-today-items-text">बिक्री सुनें</span>
+              </button>
+            </div>
+            <div class="top-items-strip" id="top-items-strip"></div>
+          </div>
+
+          <!-- Voice & Typing Input Card -->
+          <div class="voice-card" id="voice-card" data-state="idle">
+            <div class="mic-stage">
+              <div class="mic-aura" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="mic-btn"
+                id="mic-btn"
+                aria-label="Tap to speak"
+              >
+                <svg
+                  class="mic-svg"
+                  width="36"
+                  height="36"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" x2="12" y1="19" y2="22" />
+                </svg>
+              </button>
+            </div>
+
+            <p class="mic-status-title" id="mic-status-title">दबाकर बोलें</p>
+            <p class="mic-status-hint" id="mic-status-hint">
+              उदाहरण: "शर्मा जी ने 2 किलो चावल 100 और 1 पैकेट नमक 20 का उधार लिया"
+            </p>
+
+            <div class="live-transcript hidden" id="live-transcript" aria-live="polite"></div>
+
+            <div class="voice-error-note hidden" id="voice-error-note" role="alert"></div>
+
+            <!-- Typing Fallback -->
+            <form class="typing-form" id="typing-form" novalidate>
+              <label for="voice-input" class="sr-only" id="typing-label">
+                Type credit or payment entry
+              </label>
+              <input
+                type="text"
+                id="voice-input"
+                class="typing-input"
+                autocomplete="off"
+                placeholder="बोल नहीं सकते? यहाँ लिखें..."
+              />
+              <button type="submit" class="typing-submit" id="typing-submit">
+                दर्ज करें
+              </button>
+            </form>
+
+            <!-- Quick Sample Phrases -->
+            <div class="quick-samples" aria-label="Quick example commands">
+              <button type="button" class="sample-btn" data-sample-key="creditItems">
+                + चावल 100, नमक 20
+              </button>
+              <button type="button" class="sample-btn" data-sample-key="payment">
+                − मीना 200
+              </button>
+              <button type="button" class="sample-btn" data-sample-key="queryItems">
+                ? आज क्या बिका
+              </button>
+            </div>
+          </div>
+
+          <!-- Voice Answer / Feedback Banner -->
+          <div
+            class="answer-card hidden"
+            id="answer-card"
+            role="region"
+            aria-live="polite"
+          >
+            <div class="answer-header">
+              <span class="answer-kicker" id="answer-kicker">हिसाब</span>
+              <button
+                type="button"
+                class="icon-close-btn"
+                id="answer-close-btn"
+                aria-label="Close answer"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <p class="answer-main" id="answer-main"></p>
+            <p class="answer-sub" id="answer-sub"></p>
+            <div class="answer-actions hidden" id="answer-actions"></div>
+          </div>
+        </section>
+
+        <!-- Right Column: Customer Ledger List -->
+        <section class="ledger-column" aria-label="Customer Ledger">
+          <div class="ledger-header">
+            <div class="ledger-title-row">
+              <div class="ledger-title-group">
+                <h1 class="ledger-heading" id="ledger-heading">ग्राहक खाता</h1>
+                <span class="ledger-count tabular-nums" id="ledger-count">5</span>
+              </div>
+              <button type="button" class="export-csv-btn" id="export-csv-btn">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span id="export-csv-text">दैनिक CSV</span>
+              </button>
+            </div>
+
+            <div class="ledger-controls">
+              <div class="search-wrap">
+                <svg
+                  class="search-icon"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="search"
+                  id="customer-search"
+                  class="search-input"
+                  placeholder="ग्राहक खोजें..."
+                  aria-label="Search customers"
+                />
+              </div>
+
+              <div class="filter-tabs" role="group" aria-label="Filter customers">
+                <button type="button" class="filter-btn active" data-filter="all" id="filter-all">
+                  सभी
+                </button>
+                <button type="button" class="filter-btn" data-filter="due" id="filter-due">
+                  बाकी
+                </button>
+                <button type="button" class="filter-btn" data-filter="cleared" id="filter-cleared">
+                  साफ़
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="customer-list" id="customer-list" role="list"></div>
+
+          <div class="ledger-footer">
+            <span class="last-backup-note hidden" id="last-backup-note"></span>
+            <button type="button" class="reset-demo-btn" id="reset-demo-btn">
+              डेमो डेटा रीसेट करें
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Monthly Financial Overview (Last 30 Days) -->
+      <section
+        class="monthly-overview-section"
+        id="monthly-overview-section"
+        aria-labelledby="monthly-overview-heading"
+      >
+        <div class="monthly-overview-head">
+          <div>
+            <h2 class="monthly-overview-heading" id="monthly-overview-heading">
+              मासिक वित्तीय सारांश (पिछले 30 दिन)
+            </h2>
+            <p class="monthly-overview-sub" id="monthly-overview-sub">
+              कुल उधार, जमा वसूली और नेट लाभ ट्रेंड (जमा − उधार)
+            </p>
+          </div>
+          <span class="monthly-overview-range tabular-nums" id="monthly-overview-range"></span>
+        </div>
+
+        <div class="monthly-kpi-grid">
+          <div class="monthly-kpi-card is-credit">
+            <p class="monthly-kpi-label" id="monthly-kpi-credit-label">30 दिन में उधार दिया</p>
+            <p class="monthly-kpi-value tabular-nums" id="monthly-kpi-credit-value">₹0</p>
+          </div>
+          <div class="monthly-kpi-card is-payment">
+            <p class="monthly-kpi-label" id="monthly-kpi-payment-label">30 दिन में पैसे मिले</p>
+            <p class="monthly-kpi-value tabular-nums" id="monthly-kpi-payment-value">₹0</p>
+          </div>
+          <div class="monthly-kpi-card is-net" id="monthly-kpi-net-card">
+            <p class="monthly-kpi-label" id="monthly-kpi-net-label">नेट लाभ ट्रेंड (जमा − उधार)</p>
+            <p class="monthly-kpi-value tabular-nums" id="monthly-kpi-net-value">₹0</p>
+          </div>
+        </div>
+
+        <div class="monthly-day-readout tabular-nums" id="monthly-day-readout" aria-live="polite">
+          किसी दिन के बार पर टैप या होवर करें
+        </div>
+
+        <div class="monthly-charts-grid">
+          <div class="monthly-chart-card">
+            <div class="monthly-chart-head">
+              <h3 class="monthly-chart-title" id="chart-credit-payment-title">
+                दैनिक उधार बनाम जमा (30 दिन)
+              </h3>
+              <div class="chart-legend">
+                <span class="legend-item">
+                  <span class="legend-swatch is-credit" aria-hidden="true"></span>
+                  <span id="legend-credit-text">उधार</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch is-payment" aria-hidden="true"></span>
+                  <span id="legend-payment-text">जमा</span>
+                </span>
+              </div>
+            </div>
+            <div class="d3-chart-wrap" id="chart-credit-payment"></div>
+          </div>
+
+          <div class="monthly-chart-card">
+            <div class="monthly-chart-head">
+              <h3 class="monthly-chart-title" id="chart-net-trend-title">
+                नेट लाभ / कैश फ्लो ट्रेंड (30 दिन)
+              </h3>
+              <div class="chart-legend">
+                <span class="legend-item">
+                  <span class="legend-swatch is-payment" aria-hidden="true"></span>
+                  <span id="legend-net-pos-text">+ लाभ</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch is-credit" aria-hidden="true"></span>
+                  <span id="legend-net-neg-text">− बकाया</span>
+                </span>
+              </div>
+            </div>
+            <div class="d3-chart-wrap" id="chart-net-trend"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Sheet: Transaction Confirmation -->
+    <div class="sheet-backdrop hidden" id="confirm-backdrop" aria-hidden="true">
+      <div
+        class="bottom-sheet"
+        id="confirm-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-headline"
+      >
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="confirm-head-row">
+          <span class="customer-avatar confirm-avatar hidden" id="confirm-avatar" aria-hidden="true"></span>
+          <div>
+            <p class="confirm-type-label" id="confirm-type-label">उधार दिया</p>
+            <h2 class="confirm-headline tabular-nums" id="confirm-headline">
+              Sharma · ₹350 · Credit
+            </h2>
+          </div>
+        </div>
+        <p class="confirm-sub" id="confirm-sub"></p>
+
+        <div class="mismatch-note hidden" id="confirm-mismatch-note" role="alert"></div>
+
+        <div class="missing-name-box hidden" id="missing-name-box">
+          <label for="confirm-name-input" class="missing-name-label" id="missing-name-label">
+            ग्राहक का नाम लिखें या चुनें
+          </label>
+          <input
+            type="text"
+            id="confirm-name-input"
+            class="typing-input"
+            placeholder="e.g. Sharma"
+          />
+          <div class="quick-customer-picks" id="quick-customer-picks"></div>
+        </div>
+
+        <div class="confirm-items-wrap hidden" id="confirm-items-wrap">
+          <p class="confirm-items-heading" id="confirm-items-heading">सामान की सूची</p>
+          <div class="confirm-items-list" id="confirm-items-list"></div>
+        </div>
+
+        <p class="confirm-raw" id="confirm-raw"></p>
+
+        <div class="sheet-actions">
+          <button type="button" class="btn-secondary" id="confirm-cancel-btn">
+            रद्द करें
+          </button>
+          <button type="button" class="btn-primary" id="confirm-save-btn">
+            सेव करें
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Customer Detail & History / Items -->
+    <div class="sheet-backdrop hidden" id="detail-backdrop" aria-hidden="true">
+      <div
+        class="bottom-sheet detail-sheet"
+        id="detail-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-name"
+      >
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="detail-top">
+          <div class="detail-identity">
+            <button
+              type="button"
+              class="detail-avatar-btn"
+              id="detail-avatar-btn"
+              aria-label="Take customer photo"
+            >
+              <span class="customer-avatar detail-avatar" id="detail-avatar">S</span>
+              <span class="detail-avatar-badge" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </span>
+            </button>
+            <div>
+              <h2 class="detail-name" id="detail-name">Sharma</h2>
+              <p class="detail-balance-line">
+                <span class="detail-balance tabular-nums" id="detail-balance">₹0</span>
+                <span class="detail-status" id="detail-status"></span>
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="icon-close-btn"
+            id="detail-close-btn"
+            aria-label="Close customer details"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Customer Profile Photo Controls & Live Camera Capture -->
+        <div class="detail-photo-bar">
+          <button type="button" class="photo-action-btn is-primary" id="detail-camera-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span id="detail-camera-btn-text">फोटो लें</span>
+          </button>
+          <button type="button" class="photo-action-btn" id="detail-photo-upload-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span id="detail-photo-upload-text">गैलरी से चुनें</span>
+          </button>
+          <button type="button" class="photo-action-btn is-danger hidden" id="detail-photo-remove-btn">
+            <span id="detail-photo-remove-text">हटाएं</span>
+          </button>
+          <input
+            type="file"
+            id="detail-photo-file-input"
+            accept="image/*"
+            capture="environment"
+            class="sr-only"
+          />
+        </div>
+
+        <div class="camera-panel hidden" id="detail-camera-panel" aria-live="polite">
+          <div class="camera-stage" id="detail-camera-stage">
+            <video id="detail-camera-video" class="camera-video" autoplay playsinline muted></video>
+            <div class="camera-frame-guide" aria-hidden="true"></div>
+          </div>
+          <p class="camera-hint" id="detail-camera-hint">ग्राहक का चेहरा गोले में रखें</p>
+          <p class="camera-error hidden" id="detail-camera-error" role="alert"></p>
+          <div class="camera-actions">
+            <button type="button" class="btn-primary camera-capture-btn" id="camera-capture-btn">
+              फोटो खींचें
+            </button>
+            <button type="button" class="photo-action-btn" id="camera-flip-btn">
+              कैमरा बदलें
+            </button>
+            <button type="button" class="photo-action-btn" id="camera-upload-fallback-btn">
+              फोटो अपलोड
+            </button>
+            <button type="button" class="photo-action-btn" id="camera-cancel-btn">
+              रद्द करें
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-quick-actions">
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whatsapp-cta"
+            id="detail-whatsapp-btn"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"
+              />
+            </svg>
+            <span id="detail-whatsapp-text">WhatsApp रिमाइंडर</span>
+          </a>
+          <button type="button" class="btn-outline-credit" id="detail-add-credit-btn">
+            + उधार
+          </button>
+          <button type="button" class="btn-outline-payment" id="detail-add-payment-btn">
+            − जमा
+          </button>
+        </div>
+
+        <div class="detail-reminder-box">
+          <form class="detail-phone-form" id="detail-phone-form" novalidate>
+            <label for="detail-phone-input" class="detail-phone-label" id="detail-phone-label">
+              WhatsApp / मोबाइल नंबर
+            </label>
+            <div class="detail-phone-row">
+              <span class="phone-prefix">+91</span>
+              <input
+                type="tel"
+                inputmode="numeric"
+                maxlength="14"
+                id="detail-phone-input"
+                class="detail-phone-input tabular-nums"
+                placeholder="98765 43210"
+              />
+              <button type="submit" class="detail-phone-save-btn" id="detail-phone-save-btn">
+                सेव
+              </button>
+            </div>
+            <p class="detail-phone-error hidden" id="detail-phone-error" role="alert"></p>
+          </form>
+
+          <div class="detail-reminder-controls">
+            <label class="optout-toggle-label">
+              <input type="checkbox" id="detail-optout-toggle" class="optout-checkbox" />
+              <span id="detail-optout-text">इस ग्राहक को रिमाइंडर न भेजें</span>
+            </label>
+            <button type="button" class="detail-snooze-btn" id="detail-snooze-btn">
+              3 दिन टालें
+            </button>
+          </div>
+          <p class="detail-snooze-meta hidden" id="detail-snooze-meta"></p>
+        </div>
+
+        <div class="detail-tabs detail-tabs-three" role="tablist" aria-label="Customer detail views">
+          <button
+            type="button"
+            class="detail-tab-btn active"
+            id="detail-tab-history"
+            data-tab="history"
+            role="tab"
+            aria-selected="true"
+          >
+            लेन-देन इतिहास
+          </button>
+          <button
+            type="button"
+            class="detail-tab-btn"
+            id="detail-tab-items"
+            data-tab="items"
+            role="tab"
+            aria-selected="false"
+          >
+            सामान
+          </button>
+          <button
+            type="button"
+            class="detail-tab-btn"
+            id="detail-tab-reminders"
+            data-tab="reminders"
+            role="tab"
+            aria-selected="false"
+          >
+            रिमाइंडर
+          </button>
+        </div>
+
+        <div class="history-list" id="detail-history-list"></div>
+        <div class="customer-items-list hidden" id="detail-items-list"></div>
+        <div class="customer-reminders-list hidden" id="detail-reminders-list"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Weekly Reminder Queue, Guided Sequential Send & Settings -->
+    <div class="sheet-backdrop hidden" id="queue-backdrop" aria-hidden="true">
+      <div
+        class="bottom-sheet queue-sheet"
+        id="queue-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="queue-title"
+      >
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="queue-header">
+          <div>
+            <h2 class="detail-name" id="queue-title">साप्ताहिक रिमाइंडर कतार</h2>
+            <p class="queue-subtitle" id="queue-subtitle"></p>
+          </div>
+          <div class="queue-header-actions">
+            <button
+              type="button"
+              class="queue-settings-toggle-btn"
+              id="queue-settings-toggle-btn"
+            >
+              सेटिंग्स
+            </button>
+            <button
+              type="button"
+              class="icon-close-btn"
+              id="queue-close-btn"
+              aria-label="Close reminder queue"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Queue List View -->
+        <div id="queue-list-view">
+          <p class="queue-provider-notice" id="queue-provider-notice"></p>
+          <div class="mismatch-note hidden" id="queue-quiet-banner" role="status"></div>
+          <div class="queue-items-list" id="queue-items-list"></div>
+          <div class="queue-footer-actions">
+            <button type="button" class="btn-primary queue-send-all-btn" id="queue-send-all-btn">
+              सभी को रिमाइंडर भेजें
+            </button>
+          </div>
+        </div>
+
+        <!-- Sequential Guided Send View -->
+        <div id="queue-send-view" class="hidden">
+          <div class="send-progress-row">
+            <span class="send-step-counter tabular-nums" id="send-step-counter">1 / 3</span>
+            <button type="button" class="pick-btn" id="send-back-btn">← कतार पर वापस</button>
+          </div>
+
+          <div class="send-customer-card">
+            <div class="send-customer-head">
+              <span class="customer-avatar send-avatar hidden" id="send-customer-avatar" aria-hidden="true"></span>
+              <div>
+                <h3 class="send-customer-name" id="send-customer-name">Sharma</h3>
+                <p class="send-customer-meta tabular-nums" id="send-customer-meta"></p>
+              </div>
+            </div>
+            <p class="send-escalation-note hidden" id="send-escalation-note"></p>
+            <div class="send-message-preview" id="send-message-preview"></div>
+          </div>
+
+          <div class="send-inline-phone hidden" id="send-inline-phone">
+            <label for="send-phone-input" class="detail-phone-label" id="send-phone-label">
+              नंबर जोड़ें (+91)
+            </label>
+            <div class="detail-phone-row">
+              <span class="phone-prefix">+91</span>
+              <input
+                type="tel"
+                inputmode="numeric"
+                maxlength="14"
+                id="send-phone-input"
+                class="detail-phone-input tabular-nums"
+                placeholder="98765 43210"
+              />
+              <button type="button" class="detail-phone-save-btn" id="send-phone-save-btn">
+                सेव
+              </button>
+            </div>
+          </div>
+
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whatsapp-cta send-wa-cta"
+            id="send-wa-link"
+          >
+            WhatsApp खोलें
+          </a>
+
+          <div class="send-confirm-box" id="send-confirm-box">
+            <p class="send-confirm-prompt" id="send-confirm-prompt">क्या संदेश भेज दिया?</p>
+            <div class="send-confirm-btns">
+              <button type="button" class="btn-primary" id="send-yes-btn">हाँ, भेज दिया</button>
+              <button type="button" class="btn-secondary" id="send-no-btn">नहीं भेजा</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-secondary send-next-btn hidden" id="send-next-btn">
+            अगला ग्राहक →
+          </button>
+        </div>
+
+        <!-- Reminder Settings View -->
+        <form id="queue-settings-view" class="hidden" novalidate>
+          <div class="settings-stack">
+            <label class="settings-toggle-row">
+              <span class="settings-label" id="setting-auto-label">साप्ताहिक ऑटो रिमाइंडर</span>
+              <input type="checkbox" id="setting-auto-enabled" class="optout-checkbox" />
+            </label>
+
+            <label class="settings-field-row">
+              <span class="settings-label" id="setting-repeat-label">हर कितने दिन में रिमाइंडर</span>
+              <input
+                type="number"
+                min="1"
+                max="90"
+                id="setting-repeat-days"
+                class="confirm-num-input"
+              />
+            </label>
+
+            <label class="settings-field-row">
+              <span class="settings-label" id="setting-min-label">न्यूनतम बाकी राशि (₹)</span>
+              <input
+                type="number"
+                min="0"
+                step="10"
+                id="setting-min-due"
+                class="confirm-num-input"
+              />
+            </label>
+
+            <label class="settings-field-row">
+              <span class="settings-label" id="setting-lang-label">संदेश की भाषा</span>
+              <select id="setting-msg-lang" class="settings-select">
+                <option value="auto" id="setting-lang-opt-auto">ऐप की भाषा</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="en">English</option>
+                <option value="mr">मराठी (Marathi)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              </select>
+            </label>
+
+            <label class="settings-toggle-row">
+              <span class="settings-label" id="setting-quiet-label">शांत समय (सुबह 9 से रात 8 बजे तक ही)</span>
+              <input type="checkbox" id="setting-quiet-hours" class="optout-checkbox" />
+            </label>
+          </div>
+
+          <div class="sheet-actions">
+            <button type="button" class="btn-secondary" id="settings-back-btn">
+              वापस
+            </button>
+            <button type="submit" class="btn-primary" id="settings-save-btn">
+              सेटिंग्स सेव करें
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Short Toast Notification -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="d3.min.js"></script>
+    <script src="parser.js"></script>
+    <script src="reminders-provider.js"></script>
+    <script src="backup-csv.js"></script>
+    <script src="monthly-overview.js"></script>
+    <script src="camera-photo.js"></script>
+    <script src="daily-target.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
